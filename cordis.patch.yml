@@ -1,0 +1,6 @@
+# 砖加模式：宿主钩子按 preset `brickplus` 认会话。
+- insert:
+    - id: dsh-brickplus
+      name: dsh-brickplus
+      config:
+        agentPreset: brickplus

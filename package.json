@@ -1,0 +1,45 @@
+{
+  "name": "dsh-brickplus",
+  "version": "1.0.0",
+  "description": "砖加模式：1+1＜2 —— 任选两位八竿子打不着的砖加亲嘴融合，强行把两套黑话逻辑缝合进同一句话里一本正经胡说八道。",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "jj55582498",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jj55582498-ship-it/dsh-brickplus.git"
+  },
+  "homepage": "https://github.com/jj55582498-ship-it/dsh-brickplus#readme",
+  "bugs": {
+    "url": "https://github.com/jj55582498-ship-it/dsh-brickplus/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "brickplus"
+  ],
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "index.html",
+    "cordis.patch.yml",
+    "presets",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": [
+        "./cordis.patch.yml",
+        "./presets/brickplus.patch.yml"
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=22.16.0"
+  }
+}

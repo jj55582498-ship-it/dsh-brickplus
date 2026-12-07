@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🧱 砖加模式 · 亲嘴合成台 (1+1＜2)</title>
+<style>
+  :root {
+    --bg: #111019;
+    --panel: #1b1928;
+    --card: #242136;
+    --card-hover: #2f2b47;
+    --border: #383354;
+    --text: #f5f3ff;
+    --muted: #a5a0c4;
+    --pink: #ff4d6d;
+    --amber: #ffb703;
+    --cyan: #4cc9f0;
+    --green: #38d399;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(circle at top, #1f1933 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body.shaking {
+    animation: screen-shake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+  }
+  @keyframes screen-shake {
+    10%, 90% { transform: translate3d(-3px, 2px, 0); }
+    20%, 80% { transform: translate3d(4px, -2px, 0); }
+    30%, 50%, 70% { transform: translate3d(-6px, 3px, 0); }
+    40%, 60% { transform: translate3d(6px, -3px, 0); }
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px 18px 48px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.55rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tag-ratio {
+    font-size: 0.85rem;
+    background: linear-gradient(135deg, var(--pink), var(--amber));
+    color: #111;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .header-right {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .current-badge, .win-badge {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  .current-badge strong { color: var(--amber); }
+  .win-badge.online {
+    border-color: rgba(56, 211, 153, 0.45);
+    color: #b7f7de;
+  }
+  .win-badge.offline {
+    border-color: rgba(255, 183, 3, 0.65);
+    background: rgba(255, 183, 3, 0.12);
+    color: #ffe29a;
+  }
+
+  /* 亲嘴合成台 */
+  .bench {
+    position: relative;
+    background: linear-gradient(180deg, rgba(255,77,109,0.08), rgba(27,25,40,0.95));
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 22px 20px 18px;
+    margin-bottom: 22px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+  }
+  .slots-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+  }
+  .slot {
+    background: var(--card);
+    border: 2px dashed #524b7a;
+    border-radius: 16px;
+    padding: 15px 16px;
+    min-height: 142px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: transform 0.35s cubic-bezier(.22,1.2,.36,1), border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+  .slot.filled {
+    border-style: solid;
+    border-color: rgba(255, 77, 109, 0.45);
+  }
+  .slot.selected {
+    border-style: solid;
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.26), 0 10px 26px rgba(76, 201, 240, 0.14);
+  }
+  .slot.drag-over {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 4px rgba(255, 183, 3, 0.25);
+    transform: scale(1.02);
+  }
+  .bench.kissing #slot-a {
+    transform: translateX(48px) rotate(8deg) scale(1.05);
+    border-color: var(--pink);
+  }
+  .bench.kissing #slot-b {
+    transform: translateX(-48px) rotate(-8deg) scale(1.05);
+    border-color: var(--pink);
+  }
+  .slot-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .slot-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .slot-select-pill {
+    font-size: 0.74rem;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .slot.selected .slot-select-pill {
+    background: var(--cyan);
+    border-color: var(--cyan);
+    color: #0e131f;
+  }
+  .slot-clear {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1.05rem;
+    padding: 0 4px;
+  }
+  .slot-clear:hover { color: var(--pink); }
+  .slot-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .slot-emoji {
+    font-size: 2rem;
+    line-height: 1;
+    user-select: none;
+  }
+  .slot-input {
+    width: 100%;
+    background: rgba(17, 16, 25, 0.65);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    outline: none;
+  }
+  .slot-input:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.18);
+  }
+  .slot-hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .kiss-core {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    user-select: none;
+  }
+  .kiss-heart {
+    font-size: 2.2rem;
+    transition: transform 0.3s;
+  }
+  .bench.kissing .kiss-heart {
+    transform: scale(1.65);
+  }
+  .kiss-pop {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    transform: translate(-50%, -50%) scale(0.4);
+    font-size: 2.6rem;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 4px 18px var(--pink), 0 0 32px var(--amber);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 20;
+    transition: all 0.35s cubic-bezier(.18,1.5,.38,1);
+  }
+  .bench.kissing .kiss-pop {
+    opacity: 1;
+    transform: translate(-50%, -75%) scale(1.25);
+  }
+
+  .bench-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .custom-maker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background: rgba(17, 16, 25, 0.55);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 12px;
+  }
+  .custom-maker input {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    outline: none;
+    font-size: 0.9rem;
+    width: 190px;
+  }
+  .custom-chip {
+    background: #302a4d;
+    border: 1px dashed var(--amber);
+    color: var(--amber);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: grab;
+    user-select: none;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  button.btn {
+    border: none;
+    border-radius: 12px;
+    padding: 10px 18px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.12s, filter 0.15s;
+  }
+  button.btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  button.btn:active { transform: translateY(1px); }
+  .btn-random {
+    background: #2f2a4a;
+    color: var(--text);
+    border: 1px solid var(--border) !important;
+  }
+  .btn-fuse {
+    background: linear-gradient(135deg, var(--pink), #ff758f);
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(255, 77, 109, 0.35);
+  }
+  .btn-mini {
+    background: #2c2745;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+  .btn-mini:hover { border-color: var(--cyan); }
+
+  .status-banner {
+    display: none;
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: rgba(76, 201, 240, 0.14);
+    border: 1px solid var(--cyan);
+    color: #dff7ff;
+    font-weight: 700;
+    text-align: center;
+  }
+  .status-banner.warn {
+    background: rgba(255, 183, 3, 0.14);
+    border-color: var(--amber);
+    color: #ffe7a6;
+  }
+  .status-banner.show { display: block; }
+
+  /* 筛选与分类表 */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .search-box {
+    flex: 1 1 240px;
+    max-width: 340px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 14px;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--cyan); }
+  .cat-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .cat-tab {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .cat-tab.active {
+    background: var(--pink);
+    border-color: var(--pink);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .cat-section {
+    margin-bottom: 20px;
+    background: rgba(27, 25, 40, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+  }
+  .cat-title {
+    margin: 0 0 12px;
+    font-size: 1rem;
+    color: var(--amber);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .expert-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 10px;
+  }
+  .expert-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    cursor: grab;
+    user-select: none;
+    transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: relative;
+  }
+  .expert-card:hover {
+    background: var(--card-hover);
+    border-color: var(--cyan);
+    transform: translateY(-2px);
+  }
+  .expert-card.in-a, .expert-card.in-b {
+    border-color: var(--pink);
+    background: #2c2440;
+  }
+  .expert-card:active { cursor: grabbing; }
+  .expert-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-weight: 800;
+    font-size: 0.94rem;
+  }
+  .expert-name-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .expert-slot-tag {
+    font-size: 0.68rem;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--pink);
+    color: #fff;
+    font-weight: 800;
+  }
+  .expert-jargon {
+    font-size: 0.76rem;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+
+  /* 满屏红心粒子 */
+  .heart-fx {
+    position: fixed;
+    pointer-events: none;
+    font-size: 1.8rem;
+    z-index: 9999;
+    animation: fly-heart 1.15s ease-out forwards;
+  }
+  @keyframes fly-heart {
+    0% { opacity: 1; transform: translate(0, 0) scale(0.7) rotate(0deg); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.6) rotate(var(--rot)); }
+  }
+
+  @media (max-width: 720px) {
+    .slots-row { grid-template-columns: 1fr; }
+    .kiss-core { flex-direction: row; justify-content: center; }
+    .bench.kissing #slot-a { transform: translateY(14px) rotate(4deg); }
+    .bench.kissing #slot-b { transform: translateY(-14px) rotate(-4deg); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🧱 砖加模式 · 亲嘴合成台 <span class="tag-ratio">1+1＜2</span></h1>
+    <div class="header-right">
+      <div class="win-badge offline" id="win-badge">检测窗口中...</div>
+      <div class="current-badge">当前生效：<strong id="live-pair">加载中...</strong></div>
+    </div>
+  </header>
+
+  <section class="bench" id="bench">
+    <div class="kiss-pop">啵！！💋</div>
+    <div class="slots-row">
+      <div class="slot selected" id="slot-a" data-slot="a">
+        <div class="slot-top">
+          <div class="slot-title-wrap">
+            <span>左槽位 A</span>
+            <span class="slot-select-pill" id="pill-a">🎯 已选定填入</span>
+          </div>
+          <button class="slot-clear" type="button" data-clear="a" title="清空">×</button>
+        </div>
+        <div class="slot-main">
+          <span class="slot-emoji" id="emoji-a">💻</span>
+          <input class="slot-input" id="input-a" placeholder="拖入砖加，或随便写个身份..." />
+        </div>
+        <div class="slot-hint" id="hint-a">支持点选/拖入下方卡片，或直接手敲任意人物</div>
+      </div>
+
+      <div class="kiss-core">
+        <div class="kiss-heart">💋</div>
+        <span style="font-size:0.78rem;color:var(--muted)">亲嘴杂交</span>
+      </div>
+
+      <div class="slot" id="slot-b" data-slot="b">
+        <div class="slot-top">
+          <div class="slot-title-wrap">
+            <span>右槽位 B</span>
+            <span class="slot-select-pill" id="pill-b">点击选定此槽</span>
+          </div>
+          <button class="slot-clear" type="button" data-clear="b" title="清空">×</button>
+        </div>
+        <div class="slot-main">
+          <span class="slot-emoji" id="emoji-b">🏀</span>
+          <input class="slot-input" id="input-b" placeholder="拖入砖加，或随便写个身份..." />
+        </div>
+        <div class="slot-hint" id="hint-b">比如：我老板 / 前女友 / 村口大黄狗</div>
+      </div>
+    </div>
+
+    <div class="bench-actions">
+      <div class="custom-maker">
+        <span>✍️</span>
+        <input id="custom-input" placeholder="自定义随便写（可拖可点）" />
+        <span class="custom-chip" id="custom-drag" draggable="true">拖我进槽</span>
+        <button class="btn-mini" type="button" id="custom-to-selected">填入已选槽</button>
+        <button class="btn-mini" type="button" id="custom-to-a">左槽</button>
+        <button class="btn-mini" type="button" id="custom-to-b">右槽</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-random" type="button" id="btn-random">🎲 随机拉郎配</button>
+        <button class="btn btn-fuse" type="button" id="btn-fuse">💋 亲嘴融合！</button>
+      </div>
+    </div>
+
+    <div class="status-banner" id="status-banner"></div>
+  </section>
+
+  <div class="toolbar">
+    <input class="search-box" id="search-box" placeholder="🔍 搜索砖加名称或黑话关键词（共 66 位）..." />
+    <div class="cat-tabs" id="cat-tabs"></div>
+  </div>
+
+  <div id="catalog"></div>
+</div>
+
+<script>
+const CATEGORIES = [
+  {
+    id: 'tech',
+    title: '💻 数码与手机发烧',
+    items: [
+      { name: '电脑硬件砖加', emoji: '💻', jargon: '水冷管路、内存泄漏、超频蓝屏、硅脂老化、重启大法' },
+      { name: 'HiFi发烧砖加', emoji: '🎧', jargon: '水电火电、声场结像、高频毛刺、低频下潜、换线玄学' },
+      { name: '手机参数迷砖加', emoji: '📱', jargon: '芯片制程、PWM调光、影像算法吊打、跑分功耗墙、刀法精准' },
+      { name: '摄影老法师砖加', emoji: '📷', jargon: '空气切割感、毒德大学、大三元、高感噪点、后期拉曲线' },
+      { name: '运维架构师砖加', emoji: '⚙️', jargon: '高并发雪崩、链路熔断、降级兜底、灰度发布、删库跑路' },
+      { name: 'NAS折腾砖加', emoji: '📡', jargon: '矿渣捡漏、Docker梭哈、RAID阵列、内网穿透、All in Boom' },
+    ],
+  },
+  {
+    id: 'game',
+    title: '🎮 游戏电竞与圈层',
+    items: [
+      { name: '电竞解说砖加', emoji: '🎮', jargon: '丝血反杀、大招CD、野区入侵、兵线运营、平推高地' },
+      { name: '手游抽卡策划砖加', emoji: '🎲', jargon: '大保底歪了、数值膨胀、强度焦虑、流水暴死、策划装死' },
+      { name: '魂系受苦砖加', emoji: '🗡️', jargon: '弹反窗口、翻滚无敌帧、贪刀暴毙、BOSS读指令、削韧处决' },
+      { name: '网游魔兽团长砖加', emoji: '👾', jargon: 'DKP扣分、踩圈灭团、DPS垫底、黑CD毛装备、开麦狂喷' },
+      { name: '集换式卡牌砖加', emoji: '🃏', jargon: '连锁自排、卡手事故、手坑康掉、禁限卡表、一回合OTK' },
+      { name: '饭圈控评砖加', emoji: '🎭', jargon: '哥哥独美、路人盘、数据脱水、黑热搜公关、抱走不约' },
+    ],
+  },
+  {
+    id: 'sport',
+    title: '🎣 车友垂钓与体育',
+    items: [
+      { name: '钓鱼佬砖加', emoji: '🎣', jargon: '打窝诱鱼、调漂找底、切线跑鱼、空军不甘、爆护大物' },
+      { name: '汽车改装迷砖加', emoji: '🚗', jargon: '涡轮迟滞、底盘调校、烧机油积碳、推头甩尾、刷一阶ECU' },
+      { name: 'F1性能车迷砖加', emoji: '🏎️', jargon: '进站换胎窗口、空力套件下压力、纽北圈速、高转自吸绝唱' },
+      { name: '篮球解说砖加', emoji: '🏀', jargon: '禁区联防、一步过掉、挡拆顺下、打铁绝杀、负荷管理' },
+      { name: '足球战术砖加', emoji: '⚽', jargon: '高位逼抢、越位陷阱、倒三角传中、摆大巴死守、补时绝平' },
+      { name: '健身铁馆砖加', emoji: '🏋️', jargon: '力竭充血、孤立发力、碳水循环、核心收紧、氮泵起飞' },
+    ],
+  },
+  {
+    id: 'life',
+    title: '🍼 育儿婚恋与日常',
+    items: [
+      { name: '母婴育儿砖加', emoji: '🍼', jargon: '拍嗝防胀气、黄疸晒太阳、辅食添加、睡眠倒退、敏感期' },
+      { name: '海淀鸡娃砖加', emoji: '📚', jargon: '幼升小、PET考级、奥数思维、学区房溢价、时间颗粒度' },
+      { name: '相亲红娘砖加', emoji: '💘', jargon: '体制内优先、彩礼博弈、门当户对、情绪价值、杀猪盘预警' },
+      { name: 'Tony美发总监砖加', emoji: '💈', jargon: '发质受损、颅顶扁平、法式摩根烫、修饰颧骨、办卡打五折' },
+      { name: '澡堂搓澡大爷砖加', emoji: '🧼', jargon: '温水泡透、加奶搓盐、敲背拔罐、汗蒸排毒、搓掉二两泥' },
+      { name: '成分党美妆砖加', emoji: '💄', jargon: '早C晚A、刷酸耐受、屏障受损、抗糖抗氧化、闭眼入' },
+    ],
+  },
+  {
+    id: 'food',
+    title: '🍜 饮食文化与生产',
+    items: [
+      { name: '舌尖美食砖加', emoji: '🍜', jargon: '美拉德反应、锅气镬气、挂汁收汤、去腥增香、时间的馈赠' },
+      { name: '酒桌老炮砖加', emoji: '🍶', jargon: '酱香挂杯、醒酒醒透、感情深一口闷、头孢警告、都在酒里' },
+      { name: '精品咖啡砖加', emoji: '☕', jargon: '浅烘果酸、水温闷蒸、通道效应、萃取率不足、意式油脂' },
+      { name: '功夫茶道砖加', emoji: '🍵', jargon: '洗茶醒茶、山头老班章、紫砂养壶、回甘生津、茶气上头' },
+      { name: '规模化养猪砖加', emoji: '🐷', jargon: '育肥出栏、母猪产后护理、料肉比、猪瘟消杀、仔猪补铁' },
+      { name: '土木包工头砖加', emoji: '🧱', jargon: '混凝土标号、钢筋绑扎、沉降观测、甲方又改图、提桶跑路' },
+    ],
+  },
+  {
+    id: 'clinic',
+    title: '🩺 诊疗养生与玄学',
+    items: [
+      { name: '肛肠科主任砖加', emoji: '🧻', jargon: '括约肌失守、肛周脓肿、温水坐浴、高锰酸钾、提肛运动' },
+      { name: '老中医把脉砖加', emoji: '👴', jargon: '脉象浮数、脾胃虚寒、肝郁气滞、君臣佐使、忌生冷吃七副' },
+      { name: '心理咨询砖加', emoji: '🧠', jargon: '原生家庭、依恋人格、认知失调、情绪内耗、课题分离' },
+      { name: '量子力学砖加', emoji: '⚛️', jargon: '波函数坍缩、薛定谔叠加、量子纠缠、退相干、平行宇宙' },
+      { name: '传统风水砖加', emoji: '🧭', jargon: '穿堂煞、坐北朝南、聚气生财、犯太岁、门冲破煞' },
+      { name: '塔罗占星砖加', emoji: '🔮', jargon: '宝剑逆位、水逆重灾、星盘刑克、能量场清理、土星回归' },
+    ],
+  },
+  {
+    id: 'study',
+    title: '📖 考学文学与法务',
+    items: [
+      { name: '先锋文学砖加', emoji: '📖', jargon: '意识流隐喻、存在主义荒诞、文本互文、解构叙事、精神异化' },
+      { name: '顶刊审稿人砖加', emoji: '🔬', jargon: 'Innovation不足、Motivation牵强、缺消融实验、Major Revision' },
+      { name: '留学申请砖加', emoji: '🎓', jargon: 'GPA刷分、文书套磁、背景提升、全奖Offer、雅思卡小分' },
+      { name: '考研考公砖加', emoji: '📝', jargon: '一战成硕、真题刷三遍、行测申论、压分调剂、背肖四上岸' },
+      { name: '互联网PM砖加', emoji: '💼', jargon: '底层逻辑、业务抓手、全链路闭环、对齐颗粒度、心智占领' },
+      { name: '刑法罗翔风砖加', emoji: '⚖️', jargon: '构成要件、正当防卫、主观恶性、证据链闭环、张三行为定性' },
+    ],
+  },
+  {
+    id: 'street',
+    title: '📈 财经体制与市井',
+    items: [
+      { name: 'A股老股民砖加', emoji: '📈', jargon: '主力洗盘、K线背离、量价齐升、满仓梭哈、跌停关灯吃面' },
+      { name: '房产中介砖加', emoji: '🏠', jargon: '南北通透、满五唯一、得房率、学区配套、房东随时跳价' },
+      { name: '体制内老科员砖加', emoji: '🏛️', jargon: '提高政治站位、压实主体责任、统筹协调、原则上稳妥处理' },
+      { name: '直播带货主播砖加', emoji: '📣', jargon: '家人们听我说、把值打在公屏、三二一上链接、破价机制' },
+      { name: '出租车老司机砖加', emoji: '🚕', jargon: '跟你说啊小伙子、早高峰绕路、闭眼开、红绿灯配时不懂行' },
+      { name: '老刑警侦查砖加', emoji: '🕵️', jargon: '作案动机、时间线吻合、不在场证明、微表情破绽、心理防线' },
+    ],
+  },
+  {
+    id: 'spa',
+    title: '💆 足浴疗愈与销冠',
+    items: [
+      { name: '足浴88号技师砖加', emoji: '🦶', jargon: '肾区僵硬、得加钟、泰式精油开背、酸爽吧哥、今天不办卡亏' },
+      { name: '正骨推拿老师傅砖加', emoji: '💆', jargon: '吸气呼气咔嚓、颈椎反弓、骨盆前倾、经络全堵死了' },
+      { name: '身心灵宇宙疗愈砖加', emoji: '🧘', jargon: '打开心轮、清理负能量、向宇宙下订单、高频显化、内在小孩' },
+      { name: '销冠杀单大师砖加', emoji: '📞', jargon: '掏心窝的话、最后两个名额、我贴点提成给你、今天必须拿下' },
+      { name: '连麦PK娱乐主播砖加', emoji: '🎙️', jargon: '谢谢榜一大哥、点点关注不迷路、帮我守一下塔、输了做深蹲' },
+      { name: '社区居委会大妈砖加', emoji: '👵', jargon: '月薪多少找对象没、楼道别堆纸壳、邻居那点事大妈门儿清' },
+    ],
+  },
+  {
+    id: 'geekfan',
+    title: '🛸 民科哲学与硬核迷',
+    items: [
+      { name: '民科永动机砖加', emoji: '🛸', jargon: '推翻相对论、以太场重构、反重力飞碟、诺奖欠我一个、打压' },
+      { name: '学院派哲学迷砖加', emoji: '🦉', jargon: '存在先于本质、他者即地狱、康德先验、主体性消解、虚无' },
+      { name: '航天军迷砖加', emoji: '🚀', jargon: '推重比、隐身RCS截面积、高超音速突防、变轨窗口、多弹头' },
+      { name: '兵法参谋砖加', emoji: '⚔️', jargon: '战略纵深、后勤补给线、钳形攻势、诱敌深入、火力饱和覆盖' },
+      { name: '历史考据演义迷砖加', emoji: '🏺', jargon: '野史正史互证、门阀士族博弈、财政崩溃、历史周期律' },
+      { name: '铁道运转迷砖加', emoji: '🚂', jargon: '动车组型号、水牌交路、运转拍车、机车牵引、越站待避' },
+    ],
+  },
+  {
+    id: 'culture',
+    title: '🎬 文艺怪谈与狂热粉',
+    items: [
+      { name: '电影拉片迷砖加', emoji: '🎬', jargon: '长镜头调度、蒙太奇隐喻、视听语言、塔可夫斯基诗意、媚俗' },
+      { name: '摇滚乐评人砖加', emoji: '🎸', jargon: '三大件编曲、失真音墙、后摇铺陈、现场Live张力、已妥协' },
+      { name: '怪谈克苏鲁迷砖加', emoji: '🦖', jargon: 'San值狂掉、不可名状、古神低语、旧日支配者、深渊凝视' },
+      { name: '推理诡计迷砖加', emoji: '🧩', jargon: '密室手法、时间线诡计、不在场证明、暴风雪山庄、凶手盲区' },
+      { name: '末日囤货狂砖加', emoji: '🥫', jargon: '72小时应急包、净水片储备、太阳能供电、庇护所、罐头保质期' },
+      { name: '机械表老玩家砖加', emoji: '⌚', jargon: '机芯打磨、日差几秒、背透游丝、潜水表圈、公价排队' },
+    ],
+  },
+];
+
+const ALL_EXPERTS = CATEGORIES.flatMap((c) => c.items.map((item) => ({ ...item, catId: c.id })));
+const EXPERT_MAP = new Map(ALL_EXPERTS.map((item) => [item.name, item]));
+
+const inputA = document.getElementById('input-a');
+const inputB = document.getElementById('input-b');
+const slotA = document.getElementById('slot-a');
+const slotB = document.getElementById('slot-b');
+const pillA = document.getElementById('pill-a');
+const pillB = document.getElementById('pill-b');
+const emojiA = document.getElementById('emoji-a');
+const emojiB = document.getElementById('emoji-b');
+const hintA = document.getElementById('hint-a');
+const hintB = document.getElementById('hint-b');
+const bench = document.getElementById('bench');
+const livePair = document.getElementById('live-pair');
+const winBadge = document.getElementById('win-badge');
+const banner = document.getElementById('status-banner');
+const customInput = document.getElementById('custom-input');
+
+let activeCat = 'all';
+let selectedSlot = 'a';
+let activeCount = 0;
+let fusing = false;
+
+function showBanner(msg, warn = false) {
+  banner.textContent = msg;
+  banner.classList.toggle('warn', warn);
+  banner.classList.add('show');
+}
+
+function updateWindowBadge(count) {
+  activeCount = Number(count) || 0;
+  if (activeCount > 0) {
+    winBadge.className = 'win-badge online';
+    winBadge.textContent = `🟢 已连接 ${activeCount} 个砖加模式窗口`;
+  } else {
+    winBadge.className = 'win-badge offline';
+    winBadge.textContent = '⚠️ 未检测到开启中的砖加模式窗口';
+  }
+}
+
+function selectSlot(side) {
+  selectedSlot = side === 'b' ? 'b' : 'a';
+  slotA.classList.toggle('selected', selectedSlot === 'a');
+  slotB.classList.toggle('selected', selectedSlot === 'b');
+  pillA.textContent = selectedSlot === 'a' ? '🎯 已选定填入' : '点击选定此槽';
+  pillB.textContent = selectedSlot === 'b' ? '🎯 已选定填入' : '点击选定此槽';
+}
+
+function syncSlotUI(side) {
+  const input = side === 'a' ? inputA : inputB;
+  const slot = side === 'a' ? slotA : slotB;
+  const emoji = side === 'a' ? emojiA : emojiB;
+  const hint = side === 'a' ? hintA : hintB;
+  const val = input.value.trim();
+  const meta = EXPERT_MAP.get(val);
+  slot.classList.toggle('filled', Boolean(val));
+  emoji.textContent = meta ? meta.emoji : (val ? '🧬' : '❓');
+  hint.textContent = meta ? meta.jargon : (val ? '自定义变异体：完全按你写的身份强行融合！' : '拖入卡片，或直接手敲任意人物');
+  renderCatalog();
+}
+
+function setSlot(side, name) {
+  const input = side === 'a' ? inputA : inputB;
+  input.value = name;
+  syncSlotUI(side);
+}
+
+function fillSelectedSlot(name) {
+  setSlot(selectedSlot, name);
+  if (selectedSlot === 'a' && !inputB.value.trim()) {
+    selectSlot('b');
+  }
+}
+
+function spawnHearts() {
+  const icons = ['💋', '💖', '💘', '❤️', '💓'];
+  const rect = bench.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  for (let i = 0; i < 28; i++) {
+    const el = document.createElement('span');
+    el.className = 'heart-fx';
+    el.textContent = icons[i % icons.length];
+    const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.4;
+    const dist = 120 + Math.random() * 280;
+    el.style.left = `${cx + (Math.random() - 0.5) * 60}px`;
+    el.style.top = `${cy + (Math.random() - 0.5) * 40}px`;
+    el.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+    el.style.setProperty('--dy', `${Math.sin(angle) * dist - 40}px`);
+    el.style.setProperty('--rot', `${(Math.random() - 0.5) * 90}deg`);
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1200);
+  }
+}
+
+async function triggerKissFuse() {
+  if (fusing) return;
+  if (activeCount <= 0) {
+    showBanner('⚠️ 当前没有开启中的【砖加模式】窗口！请先在 DSH 新建或切到「砖加模式」窗口，再回来亲嘴融合。', true);
+    return;
+  }
+
+  const a = inputA.value.trim();
+  const b = inputB.value.trim();
+  if (!a || !b) {
+    showBanner('⚠️ 请先填满左右两个砖加槽位（拖入、点选或手写都行）！', true);
+    return;
+  }
+
+  fusing = true;
+  banner.classList.remove('show');
+  bench.classList.add('kissing');
+  document.body.classList.add('shaking');
+  spawnHearts();
+
+  await new Promise((r) => setTimeout(r, 850));
+
+  try {
+    const resp = await fetch('/fuse', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ a, b }),
+    });
+    const data = await resp.json();
+    if (!resp.ok || !data.ok) {
+      showBanner(`⚠️ ${data.error || '融合失败'}`, true);
+      return;
+    }
+    livePair.textContent = `${data.a} × ${data.b}`;
+    showBanner(`🎉 配种成功，已送回 DSH：【${data.a}】 × 【${data.b}】！下轮对话立即生效（网页保持打开方便随时换人）`, false);
+  } catch (err) {
+    showBanner(`❌ 回传失败：${err.message}`, true);
+  } finally {
+    setTimeout(() => {
+      bench.classList.remove('kissing');
+      document.body.classList.remove('shaking');
+      fusing = false;
+    }, 400);
+  }
+}
+
+function wireSlot(slotEl, side) {
+  slotEl.addEventListener('click', (e) => {
+    if (e.target.closest('[data-clear]')) return;
+    selectSlot(side);
+  });
+  slotEl.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    slotEl.classList.add('drag-over');
+  });
+  slotEl.addEventListener('dragleave', () => {
+    slotEl.classList.remove('drag-over');
+  });
+  slotEl.addEventListener('drop', (e) => {
+    e.preventDefault();
+    slotEl.classList.remove('drag-over');
+    selectSlot(side);
+    const name = e.dataTransfer.getData('text/plain').trim();
+    if (!name) return;
+    setSlot(side, name);
+    if (inputA.value.trim() && inputB.value.trim()) {
+      triggerKissFuse();
+    }
+  });
+}
+
+wireSlot(slotA, 'a');
+wireSlot(slotB, 'b');
+
+for (const input of [inputA, inputB]) {
+  const side = input === inputA ? 'a' : 'b';
+  input.addEventListener('focus', () => selectSlot(side));
+  input.addEventListener('input', () => syncSlotUI(side));
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && inputA.value.trim() && inputB.value.trim()) {
+      triggerKissFuse();
+    }
+  });
+}
+
+document.querySelectorAll('[data-clear]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const side = btn.dataset.clear;
+    setSlot(side, '');
+    selectSlot(side);
+  });
+});
+
+document.getElementById('custom-drag').addEventListener('dragstart', (e) => {
+  const val = customInput.value.trim();
+  if (!val) {
+    e.preventDefault();
+    customInput.focus();
+    return;
+  }
+  e.dataTransfer.setData('text/plain', val);
+});
+
+document.getElementById('custom-to-selected').addEventListener('click', () => {
+  const val = customInput.value.trim();
+  if (val) fillSelectedSlot(val);
+  else customInput.focus();
+});
+
+document.getElementById('custom-to-a').addEventListener('click', () => {
+  const val = customInput.value.trim();
+  if (val) { selectSlot('a'); setSlot('a', val); }
+  else customInput.focus();
+});
+
+document.getElementById('custom-to-b').addEventListener('click', () => {
+  const val = customInput.value.trim();
+  if (val) { selectSlot('b'); setSlot('b', val); }
+  else customInput.focus();
+});
+
+document.getElementById('btn-random').addEventListener('click', () => {
+  if (activeCount <= 0) {
+    showBanner('⚠️ 当前没有开启中的【砖加模式】窗口！请先在 DSH 新建或切到「砖加模式」窗口后再随机配种。', true);
+    return;
+  }
+  const i = Math.floor(Math.random() * ALL_EXPERTS.length);
+  let j = Math.floor(Math.random() * (ALL_EXPERTS.length - 1));
+  if (j >= i) j += 1;
+  setSlot('a', ALL_EXPERTS[i].name);
+  setSlot('b', ALL_EXPERTS[j].name);
+  triggerKissFuse();
+});
+
+document.getElementById('btn-fuse').addEventListener('click', triggerKissFuse);
+
+function renderTabs() {
+  const tabs = document.getElementById('cat-tabs');
+  tabs.innerHTML = '';
+  const allBtn = document.createElement('button');
+  allBtn.className = `cat-tab ${activeCat === 'all' ? 'active' : ''}`;
+  allBtn.textContent = `全部 (${ALL_EXPERTS.length})`;
+  allBtn.onclick = () => { activeCat = 'all'; renderTabs(); renderCatalog(); };
+  tabs.appendChild(allBtn);
+
+  for (const cat of CATEGORIES) {
+    const btn = document.createElement('button');
+    btn.className = `cat-tab ${activeCat === cat.id ? 'active' : ''}`;
+    btn.textContent = cat.title;
+    btn.onclick = () => { activeCat = cat.id; renderTabs(); renderCatalog(); };
+    tabs.appendChild(btn);
+  }
+}
+
+function renderCatalog() {
+  const q = document.getElementById('search-box').value.trim().toLowerCase();
+  const curA = inputA.value.trim();
+  const curB = inputB.value.trim();
+  const root = document.getElementById('catalog');
+  root.innerHTML = '';
+
+  for (const cat of CATEGORIES) {
+    if (activeCat !== 'all' && activeCat !== cat.id) continue;
+    const filtered = cat.items.filter((item) =>
+      !q || item.name.toLowerCase().includes(q) || item.jargon.toLowerCase().includes(q)
+    );
+    if (!filtered.length) continue;
+
+    const sec = document.createElement('section');
+    sec.className = 'cat-section';
+    const h = document.createElement('h2');
+    h.className = 'cat-title';
+    h.textContent = cat.title;
+    sec.appendChild(h);
+
+    const grid = document.createElement('div');
+    grid.className = 'expert-grid';
+    for (const item of filtered) {
+      const inA = curA === item.name;
+      const inB = curB === item.name;
+      const card = document.createElement('div');
+      card.className = `expert-card${inA ? ' in-a' : ''}${inB ? ' in-b' : ''}`;
+      card.draggable = true;
+      const badge = inA && inB ? '左右槽' : inA ? '左槽 A' : inB ? '右槽 B' : '';
+      card.innerHTML = `
+        <div class="expert-head">
+          <div class="expert-name-wrap"><span>${item.emoji}</span><span>${item.name}</span></div>
+          ${badge ? `<span class="expert-slot-tag">${badge}</span>` : ''}
+        </div>
+        <div class="expert-jargon">${item.jargon}</div>
+      `;
+      card.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('text/plain', item.name);
+      });
+      card.addEventListener('click', () => {
+        fillSelectedSlot(item.name);
+      });
+      grid.appendChild(card);
+    }
+    sec.appendChild(grid);
+    root.appendChild(sec);
+  }
+}
+
+document.getElementById('search-box').addEventListener('input', renderCatalog);
+
+fetch('/state')
+  .then((r) => r.json())
+  .then((st) => {
+    const a = st?.a || '电脑硬件砖加';
+    const b = st?.b || '篮球解说砖加';
+    updateWindowBadge(st?.activeCount ?? 0);
+    livePair.textContent = `${a} × ${b}`;
+    setSlot('a', a);
+    setSlot('b', b);
+  })
+  .catch(() => {
+    updateWindowBadge(0);
+    livePair.textContent = '电脑硬件砖加 × 篮球解说砖加';
+    setSlot('a', '电脑硬件砖加');
+    setSlot('b', '篮球解说砖加');
+  });
+
+const es = new EventSource('/events');
+es.onmessage = (ev) => {
+  try {
+    const msg = JSON.parse(ev.data);
+    if (msg.type === 'state') {
+      updateWindowBadge(msg.activeCount);
+      if (msg.a && msg.b) livePair.textContent = `${msg.a} × ${msg.b}`;
+    } else if (msg.type === 'close') {
+      updateWindowBadge(0);
+      showBanner('🔒 对应的【砖加模式】窗口已归档或关闭，本页面即将自动关闭...', true);
+      setTimeout(() => { window.close(); }, 600);
+    }
+  } catch { /* ignore */ }
+};
+
+selectSlot('a');
+renderTabs();
+renderCatalog();
+</script>
+</body>
+</html>
